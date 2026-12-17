@@ -42,3 +42,17 @@
 .vehicle-library .vehicle-generation-card>img,.vehicle-library .vehicle-generation-card>.vehicle-photo-placeholder{height:118px}
 .vehicle-library .vehicle-generation-card button{width:100%}
 .vehicle-library .vehicle-model-card small{direction:rtl}
+
+
+/* Fix low-contrast text in the white vehicle cards and generation panels */
+.vehicle-library .vehicle-make-card,
+.vehicle-library .vehicle-model-card,
+.vehicle-library .vehicle-generation-card{color:#263746}
+.vehicle-library .vehicle-make-card strong,
+.vehicle-library .vehicle-model-card strong,
+.vehicle-library .vehicle-generation-card strong,
+.vehicle-library .vehicle-generation-card b{color:#263746!important}
+.vehicle-library .vehicle-generation-card p,
+.vehicle-library .vehicle-make-card small,
+.vehicle-library .vehicle-model-card small{color:#526675!important}
+.vehicle-library .vehicle-generation-card button{color:#06201f}
