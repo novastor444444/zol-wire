@@ -20,7 +20,7 @@ create table if not exists public.vehicle_diagrams (
  reviewed_at timestamptz,
  created_at timestamptz not null default now(),
  constraint approved_diagram_must_be_cleared check (
-   review_status <> 'approved' or rights_status in ('original','licensed','permission_granted','public_domain')
+   review_status <> 'approved' or (rights_status in ('original','licensed','permission_granted','public_domain') and confidence='verified')
  )
 );
 create index if not exists vehicle_diagrams_exact_lookup_idx
