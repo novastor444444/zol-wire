@@ -1,7 +1,7 @@
 import{useEffect,useState}from'react';
 import{Activity,BookOpen,Car,LogOut,Mail,PlusCircle,Search,ShieldCheck,Wrench,Zap,Code2,ClipboardList}from'lucide-react';
 import{configured,supabase,supabaseUrl,supabaseAnonKey}from'./lib';
-type AppUser={id:string;email?:string;app_metadata?:Record<string,unknown>};
+type AppUser={id:string;email?:string;app_metadata?:Record<string,unknown>;user_metadata?:Record<string,unknown>};
 const makes=['Toyota','Nissan','Hyundai','Kia','Mitsubishi','Isuzu','Honda','BMW','Mercedes-Benz'];
 const systems=['كل الأنظمة (بحث مفتوح)','نظام المحرك وحقن الوقود ECU/EFI','نظام التشغيل Starter','نظام الشحن والدينمو Charging','نظام الإشعال Ignition','نظام الوقود Fuel Pump','نظام التبريد والمراوح Cooling','نظام الإنارة Headlamps','الإشارات والانتظار Turn Signals','الفرامل ABS/EBD','الوسائد الهوائية SRS/Airbag','ناقل الحركة TCM/Transmission','مانع التشغيل Immobilizer','قفل الدركسون ESCL','التكييف HVAC','النوافذ الكهربائية Power Windows','الأبواب والأقفال Central Locking','المرايا الكهربائية Mirrors','المقاعد الكهربائية Seats','المساحات والغسيل Wipers','البوق Horn','الصوت والشاشة Audio/Infotainment','الشبكة CAN/LIN','نظام الشحن الذكي والبطارية','الفيوزات والريليهات Fuse/Relay','المقطورة والملحقات Trailer/Accessories'];
 const learningDiagrams=[
