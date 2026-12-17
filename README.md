@@ -3,7 +3,7 @@
 منصة عربية/إنجليزية لمساعدة فنيي كهرباء السيارات، بواجهة ويب وتطبيق Android.
 
 ## تشغيل المشروع
-يتطلب Node.js 20+ وnpm. انسخ `.env.example` إلى `.env` وأضف إعدادات مشروع Supabase الخاص بك، ثم شغّل `npm install` و`npm run dev`.
+يتطلب Node.js 20+ وnpm. إعداد الإنتاج مرتبط بمشروع Supabase عبر `.env.production` (عنوان المشروع ومفتاح publishable عام فقط). للتطوير المحلي انسخ `.env.example` إلى `.env`، ثم شغّل `npm install` و`npm run dev`.
 
 ## Android
 راجع `docs/BUILD_STATUS.md` و`docs/RELEASE_CHECKLIST.md`. يتم إنشاء APK عبر GitHub Actions بعد رفع المصدر وضبط الأسرار المطلوبة.
