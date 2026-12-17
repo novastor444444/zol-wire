@@ -2,14 +2,14 @@
 
 ## متطلبات Supabase
 1. أنشئ مشروع Supabase.
-2. أضف `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY` إلى إعدادات بناء الواجهة.
+2. تم ربط بناء الإنتاج بملف `.env.production` الذي يحتوي على عنوان المشروع ومفتاح `publishable` العام فقط. هذا المفتاح مخصص للواجهة ولا يمنح صلاحيات service role. للتطوير المحلي استخدم `.env` اعتماداً على `.env.example`.
 3. طبّق ملفات migrations بالترتيب، بما فيها `0003_development_studio.sql`.
 4. انشر Edge Functions: `assistant` و`studio`.
 5. أضف Secrets التالية إلى إعدادات Edge Functions فقط:
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (لا يوضع في تطبيق الهاتف أو الواجهة مطلقاً)
-   - `ALLOWED_ORIGINS` بقائمة نطاقات الموقع وأصل Capacitor عند الحاجة.
+   - `ALLOWED_ORIGINS` بقائمة نطاقات الموقع وأصل Capacitor عند الحاجة. القيمة الافتراضية الحالية تسمح بـ localhost و`capacitor://localhost`؛ أضف نطاق الموقع الفعلي قبل تشغيل المساعد والاستوديو من الويب.
 6. لإتاحة تبويب الاستوديو لحساب المدير، عيّن الدور من SQL Editor في Supabase بعد استبدال البريد ببريد حساب المدير:
    `update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb where email = 'ADMIN_EMAIL';`
    سجّل الخروج ثم الدخول مجدداً لتحديث بيانات الجلسة.
