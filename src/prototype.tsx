@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import {createRoot} from 'react-dom/client';
 import type {CSSProperties} from 'react';
 import {supabase,configured} from './lib';
 import {ArrowRight,ArrowLeft,Car,Search,LogOut,Mail,Lock,ChevronLeft,FileText,Layers,Image as ImageIcon,RefreshCw,AlertCircle} from 'lucide-react';
@@ -44,3 +45,6 @@ export default function Prototype(){
  {activePdf&&<section className="zw-pdf-panel"><button className="zw-back" onClick={()=>setActivePdf(null)}><ArrowRight size={17}/> رجوع للمخططات</button><h3>{activePdf.title}</h3><p>{activePdf.make} {activePdf.model} · {activePdf.year} · {activePdf.system_name}</p><a className="zw-primary zw-download" href={activePdf.fileUrl} target="_blank" rel="noreferrer">فتح ملف المخطط PDF</a><iframe title={activePdf.title} src={activePdf.fileUrl+'#toolbar=1&navpanes=0'} /></section>}
  </main><footer className="zw-footer">ZOL WIRE · نسخة تجريبية منفصلة · لا تؤثر على الموقع الأصلي</footer></div>;
 }
+
+const rootElement=document.getElementById('root');
+if(rootElement){createRoot(rootElement).render(<Prototype/>);}
