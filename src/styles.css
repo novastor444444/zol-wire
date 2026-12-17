@@ -30,3 +30,15 @@
 .pdfjs-viewer{width:100%;background:#071a22;border:1px solid #31505a;border-radius:14px;overflow:hidden}.pdfjs-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;background:#102a34;border-bottom:1px solid #31505a;color:#eaf4f5}.pdfjs-toolbar>div{display:flex;align-items:center;gap:8px}.pdfjs-toolbar button{padding:7px 12px;min-width:38px}.pdfjs-toolbar b{min-width:48px;text-align:center}.pdfjs-pages{width:100%;max-height:78vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#24343a;padding:12px}.pdf-page-canvas{display:block;max-width:none;margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px #0006}.review-pdf-preview .pdfjs-viewer{margin-top:12px}
 
 .contribution-photo-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.contribution-photo-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #31505a;border-radius:10px;background:#102a34}.contribution-photo-item span{overflow-wrap:anywhere;font-size:.9rem}.contribution-description{padding:12px 14px;margin:12px 0;background:#102a34;border:1px solid #31505a;border-radius:12px;line-height:1.8}.contribution-description p{white-space:pre-wrap;margin:6px 0 0}.submission-review .review-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0}.submission-review .review-photos figure{margin:0;min-width:0}.submission-review .review-photos img{width:100%;height:180px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #31505a}.submission-review .review-photos figcaption{font-size:.8rem;text-align:center;margin-top:5px}.submission-review .fields label{min-width:0}.submission-review .fields input,.submission-review .fields select{width:100%}
+
+
+/* Vehicle library hierarchy: make -> model photo -> chronological generations */
+.vehicle-library .vehicle-make-card{min-height:132px;background:linear-gradient(145deg,#fff,#eaf2f4);box-shadow:0 5px 16px #071b2b12;transition:transform .16s,border-color .16s}
+.vehicle-library .vehicle-make-card:active,.vehicle-library .vehicle-model-card:active{transform:scale(.98)}
+.vehicle-library .vehicle-model-card{overflow:hidden;min-height:160px;justify-content:flex-start;background:#f8fbfc;box-shadow:0 4px 14px #071b2b10}
+.vehicle-library .vehicle-model-card img,.vehicle-library .vehicle-model-card .vehicle-photo-placeholder{height:112px;object-fit:contain}
+.vehicle-library .vehicle-model-card strong{font-size:15px}
+.vehicle-library .vehicle-generation-card{background:#f8fbfc;border:1px solid #dce5e9;border-radius:14px;overflow:hidden}
+.vehicle-library .vehicle-generation-card>img,.vehicle-library .vehicle-generation-card>.vehicle-photo-placeholder{height:118px}
+.vehicle-library .vehicle-generation-card button{width:100%}
+.vehicle-library .vehicle-model-card small{direction:rtl}
