@@ -1,4 +1,12 @@
 -- ZOL WIRE: community connector photo intake and admin review
+
+-- Contributors may submit only pending items; review decisions are admin-only.
+drop policy if exists "users create own submissions" on public.community_submissions;
+drop policy if exists "users create own pending submissions" on public.community_submissions;
+create policy "users create own pending submissions" on public.community_submissions
+ for insert to authenticated
+ with check (auth.uid()=user_id and status='pending');
+
 alter table public.community_submissions
  add column if not exists engine text,
  add column if not exists market text,
