@@ -28,10 +28,6 @@ create policy "contributors upload own connector photos" on storage.objects
  with check (
   bucket_id='community-submissions'
   and (storage.foldername(name))[1]=auth.uid()::text
-  and not exists (
-   select 1 from public.community_submissions s
-   where s.front_image_path=name or s.rear_image_path=name
-  )
  );
 
 drop policy if exists "contributors read own connector photos" on storage.objects;
@@ -51,4 +47,8 @@ create policy "contributors delete own pending connector photos" on storage.obje
  using (
   bucket_id='community-submissions'
   and (storage.foldername(name))[1]=auth.uid()::text
+  and not exists (
+   select 1 from public.community_submissions s
+   where s.front_image_path=name or s.rear_image_path=name
+  )
  );
