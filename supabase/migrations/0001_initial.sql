@@ -1,0 +1,11 @@
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,email text,created_at timestamptz default now());
+alter table public.profiles enable row level security;
+create policy "profiles select self" on public.profiles for select using(auth.uid()=id);
+create policy "profiles update self" on public.profiles for update using(auth.uid()=id) with check(auth.uid()=id);
+create table if not exists public.community_submissions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,vehicle_make text not null,vehicle_model text,vehicle_year int,system_name text not null,description text not null,status text not null default 'pending' check(status in('pending','approved','rejected','needs_info')),created_at timestamptz default now());
+alter table public.community_submissions enable row level security;
+create policy "users read own submissions" on public.community_submissions for select using(auth.uid()=user_id);
+create policy "users create own submissions" on public.community_submissions for insert with check(auth.uid()=user_id);
+create table if not exists public.diagnostic_sessions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,question text not null,answer text,created_at timestamptz default now());
+alter table public.diagnostic_sessions enable row level security;
+create policy "users manage own sessions" on public.diagnostic_sessions for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
