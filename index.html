@@ -1,14 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#071b22" />
-  <meta name="description" content="ZOL WIRE — دليل السيارات والمخططات الكهربائية" />
-  <title>ZOL WIRE | دليل السيارات</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+<title>ZOL WIRE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#fff;color:#000}
+.top{background:#000;color:#fff;padding:12px}
+.top h1{color:#ffc800;font-size:26px}
+.top p{font-size:13px;color:#ccc}
+.tabs{display:flex;background:#000;border-top:1px solid #333}
+.tabs button{flex:1;background:none;border:none;color:#fff;padding:12px 0;font-size:15px;font-weight:bold}
+.tabs button.active{color:#ffc800;border-bottom:4px solid #ffc800}
+.page{display:none;padding:10px}
+.page.active{display:block}
+.card{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:14px 6px;cursor:pointer}
+.card img{width:90px;height:60px;object-fit:cover;border-radius:8px;background:#f2f2f2}
+.card b{font-size:18px}
+.card span{font-size:13px;color:#777;display:block}
+.folder{display:flex;align-items:center;gap:10px;padding:16px 6px;border-bottom:1px solid #eee;cursor:pointer;font-weight:bold}
+.folder i{font-size:28px}
+.back{background:#000;color:#fff;border:none;padding:10px 16px;border-radius:8px;margin:10px 0}
+.diagram{border:2px solid #000;overflow:auto;touch-action:pan-x pan-y}
+.diagram-inner{min-width:700px;padding:12px}
+.blue{background:#b9d7f5;border:2px solid #000;padding:12px;text-align:center;font-weight:bold;margin:10px 0}
+.wires{display:flex;justify-content:space-around;margin:10px 0}
+.wire{text-align:center;font-size:12px}
+.wire div{width:10px;height:120px;margin:0 auto}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/prototype.tsx"></script>
+<div class="top">
+<h1>ZOL WIRE</h1>
+<p>Wiring Diagrams - IG1 Template</p>
+</div>
+<div class="tabs">
+<button onclick="show('list')">List</button>
+<button onclick="show('index')">Index</button>
+<button onclick="show('year')">Year</button>
+<button onclick="show('model')">Model</button>
+<button class="active" onclick="show('maker')">Maker</button>
+</div>
+
+<!-- MAKER -->
+<div id="maker" class="page active">
+<div class="card" onclick="show('model')"><img src="https://via.placeholder.com/90x60?text=TOYOTA"><div><b>TOYOTA</b><span>Corolla / Camry / Land Cruiser</span></div></div>
+<div class="card" onclick="show('model')"><img src="https://via.placeholder.com/90x60?text=HYUNDAI"><div><b>HYUNDAI</b><span>Tucson / Accent / Elantra</span></div></div>
+<div class="card" onclick="show('model')"><img src="https://via.placeholder.com/90x60?text=KIA"><div><b>KIA</b><span>Rio / Sportage / Sorento</span></div></div>
+</div>
+
+<!-- MODEL -->
+<div id="model" class="page">
+<button class="back" onclick="show('maker')">← رجوع Maker</button>
+<div class="card" onclick="show('year')"><img src="https://via.placeholder.com/150x80?text=Corolla"><div><b>Corolla</b><span>Toyota Corolla (E210)</span></div></div>
+<div class="card" onclick="show('year')"><img src="https://via.placeholder.com/150x80?text=Camry"><div><b>Camry</b><span>Toyota Camry - Sedan</span></div></div>
+<div class="card" onclick="show('year')"><img src="https://via.placeholder.com/150x80?text=Land+Cruiser"><div><b>Land Cruiser</b><span>J200 - SUV</span></div></div>
+</div>
+
+<!-- YEAR -->
+<div id="year" class="page">
+<button class="back" onclick="show('model')">← رجوع Model</button>
+<div class="folder" onclick="show('index')">📅 2014</div>
+<div class="folder" onclick="show('index')">📅 2015</div>
+<div class="folder" onclick="show('index')">📅 2016</div>
+<div class="folder" onclick="show('index')">📅 2017</div>
+</div>
+
+<!-- INDEX -->
+<div id="index" class="page">
+<button class="back" onclick="show('year')">← رجوع Year</button>
+<div class="folder" onclick="show('list')">📁 Automatic Transmission - 4L60-E</div>
+<div class="folder" onclick="show('list')">📁 Engine Controls - 1.8L</div>
+<div class="folder" onclick="show('list')">📁 Engine Electrical</div>
+<div class="folder" onclick="show('list')">📁 Compass - IG1</div>
+<div class="folder" onclick="show('list')">📁 Smart Key - SD954-3</div>
+<div class="folder" onclick="show('list')">📁 Seat Warmer - SD589</div>
+</div>
+
+<!-- LIST / DIAGRAM -->
+<div id="list" class="page">
+<button class="back" onclick="show('index')">← رجوع Index</button>
+<h2 style="text-align:center">Toyota Corolla 2014</h2>
+<p style="text-align:center">SYSTEM WIRING DIAGRAMS - Fig. Compass IG1</p>
+<p style="text-align:center;font-size:13px">جر فوق وتحت - كبر بي إصبعين - اقلب التلفون بالعرض والطول</p>
+<div class="diagram"><div class="diagram-inner">
+<div class="blue">COMPASS UNIT - IG1 - P.?? C.??</div>
+<div class="wires">
+<div class="wire"><div style="background:#8B4513"></div>BRN<br>0.5BRN<br>IG1</div>
+<div class="wire"><div style="background:#000"></div>BLK<br>0.5BLK<br>GND</div>
+<div class="wire"><div style="background:#FF8C00"></div>ORN<br>0.5ORN<br>B+</div>
+<div class="wire"><div style="background:#FF0000"></div>RED<br>0.5RED<br>ACC</div>
+<div class="wire"><div style="background:#5AA9E6"></div>L-B<br>0.5L-B<br>CAN</div>
+</div>
+<div class="blue">MIRROR / COMPASS MODULE<br>MF31 - FR21 - RR11</div>
+<p style="text-align:center;margin:20px">GND - GM04 (14-20)</p>
+<p style="text-align:center">CODES: BRN=Brown BLK=Black ORN=Orange RED=Red L-B=Light Blue</p>
+</div></div>
+<p style="text-align:center;margin-top:10px">ZOL WIRE - Page 1 - Swipe UP for next diagram</p>
+</div>
+
+<script>
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+window.scrollTo(0,0);
+}
+</script>
 </body>
 </html>
