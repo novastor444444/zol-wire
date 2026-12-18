@@ -5,7 +5,7 @@ import {supabase,configured} from './lib';
 import {ArrowRight,ArrowLeft,Car,Search,LogOut,Mail,Lock,ChevronLeft,FileText,Layers,Image as ImageIcon,RefreshCw,AlertCircle} from 'lucide-react';
 import './prototype.css';
 
-type User={id:string;email?:string};
+type User={id:string;email?:string;app_metadata?:{role?:string}};
 type Vehicle={id:string;make:string;model:string;generation:string;year_start:number;year_end:number|null;specs:string|null;vehicle_image_path:string|null;imageUrl?:string};
 type Diagram={id:string;title:string;make:string;model:string;year:number;engine:string|null;market:string|null;system_name:string;component_name:string|null;description:string|null;diagram_path:string;connector_code:string|null;fileUrl?:string};
 const brandCodes:Record<string,string>={Toyota:'TOY',Hyundai:'HYU',Nissan:'NIS',Kia:'KIA',Honda:'HON',Mitsubishi:'MIT',Isuzu:'ISU',Mazda:'MAZ',Suzuki:'SUZ',Subaru:'SUB',Lexus:'LEX',Infiniti:'INF',BMW:'BMW','Mercedes-Benz':'MB',Volkswagen:'VW',Audi:'AUD',Ford:'FORD',Chevrolet:'CHEV',GMC:'GMC',Jeep:'JEEP',Dodge:'DOD',Chrysler:'CHR',Volvo:'VOL','Land Rover':'LR',Peugeot:'PEU',Renault:'REN',Fiat:'FIA',Hino:'HINO',Mack:'MACK',International:'INT'};
@@ -15,6 +15,8 @@ const fallbackSystems=['نظام كهرباء الهيكل Body Electrical','ن�
 export default function Prototype(){
  const [user,setUser]=useState<User|null>(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[mode,setMode]=useState<'in'|'up'>('in'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [logoFailed,setLogoFailed]=useState<Record<string,boolean>>({});
+ const [diagramFile,setDiagramFile]=useState<File|null>(null),[uploadBusy,setUploadBusy]=useState(false),[uploadMessage,setUploadMessage]=useState('');
+ const isAdmin=user?.app_metadata?.role==='admin';
  const [vehicles,setVehicles]=useState<Vehicle[]>([]),[systems,setSystems]=useState<string[]>(fallbackSystems),[loading,setLoading]=useState(false),[error,setError]=useState('');
  const [make,setMake]=useState(''),[model,setModel]=useState(''),[generation,setGeneration]=useState<Vehicle|null>(null),[selectedSystem,setSelectedSystem]=useState(''),[diagrams,setDiagrams]=useState<Diagram[]>([]),[diagramLoading,setDiagramLoading]=useState(false),[activePdf,setActivePdf]=useState<Diagram|null>(null),[imageUrl,setImageUrl]=useState(''),[imageLoading,setImageLoading]=useState(false),[filter,setFilter]=useState('');
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setUser(data.session?.user as User??null));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user as User??null));return()=>subscription.unsubscribe()},[]);
@@ -47,6 +49,23 @@ export default function Prototype(){
    return match?.imageinfo?.[0]?.thumburl||match?.imageinfo?.[0]?.url||'';
   }catch{return ''}
  }
+ async function uploadKiaRio2012(){
+  if(!supabase||!user||!isAdmin||!diagramFile)return;
+  if(diagramFile.type!=='application/pdf'||diagramFile.size>25*1024*1024){setUploadMessage('اختر ملف PDF لا يتجاوز 25 ميغابايت.');return;}
+  setUploadBusy(true);setUploadMessage('جارٍ رفع المخطط...');
+  const path='Kia/Rio/UB/2012/Kia-Rio-2012-1.6-MFI-AT.pdf';
+  try{
+   const {error:uploadError}=await supabase.storage.from('vehicle-diagrams').upload(path,diagramFile,{contentType:'application/pdf',upsert:true});
+   if(uploadError)throw uploadError;
+   const record={title:'Kia Rio 2012 1.6L MFI Control Circuit (A/T) — Figures 23–29',make:'Kia',model:'Rio',year:2012,engine:'1.6L MFI',market:'LX · Automatic Transmission',system_name:'نظام المحرك وحقن الوقود ECU/EFI',component_name:'MFI Control Circuit / Engine Management',description:'Original 7-page PDF covering Figures 23–29. Source copyright notice retained. Exact-source copy; technical confidence remains partial pending detailed connector/pin review.',diagram_path:path,source_title:'Mitchell Repair Information Company, LLC — source PDF',source_reference:'User confirms permission to redistribute; original copyright notice retained.',rights_status:'permission_granted',review_status:'approved',confidence:'partial',connector_code:'Figures 23–29'};
+   const {data:existing,error:lookupError}=await supabase.from('vehicle_diagrams').select('id').eq('diagram_path',path).maybeSingle();
+   if(lookupError)throw lookupError;
+   const result=existing?await supabase.from('vehicle_diagrams').update(record).eq('id',existing.id):await supabase.from('vehicle_diagrams').insert(record);
+   if(result.error)throw result.error;
+   setUploadMessage('تم رفع المخطط وربطه بـ Kia Rio UB 2012. اختبره باختيار Kia ثم Rio ثم جيل UB ونظام ECU/EFI.');setDiagramFile(null);
+  }catch(e:any){setUploadMessage('تعذر إكمال الرفع: '+(e?.message||'خطأ غير معروف'));}
+  finally{setUploadBusy(false)}
+ }
  async function auth(){if(!supabase){setMessage('إعداد قاعدة البيانات غير متاح حالياً.');return}setBusy(true);setMessage('');const result=mode==='in'?await supabase.auth.signInWithPassword({email:email.trim(),password}):await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim()},emailRedirectTo:window.location.origin}});setBusy(false);if(result.error){setMessage(result.error.message);return}if(mode==='up'&&!result.data.session){setMessage('تم إنشاء الحساب. راجع بريدك لتأكيد الحساب ثم سجّل الدخول.');return}setUser(result.data.user as User)}
  useEffect(()=>{if(!make||!model)return;let cancelled=false;const targets=vehicles.filter(v=>v.make===make&&v.model===model&&!v.imageUrl);if(!targets.length)return;Promise.all(targets.map(async v=>({id:v.id,url:await findExactVehicleImage(v)}))).then(results=>{if(cancelled)return;setVehicles(prev=>prev.map(v=>{const found=results.find(x=>x.id===v.id);return found?.url?{...v,imageUrl:found.url}:v}))});return()=>{cancelled=true}},[make,model]);
  async function chooseGeneration(v:Vehicle){setGeneration(v);setSelectedSystem('');setDiagrams([]);setActivePdf(null);setImageUrl(v.imageUrl||'');if(v.imageUrl)return;setImageLoading(true);const exact=await findExactVehicleImage(v);setImageUrl(exact);setImageLoading(false)}
@@ -56,7 +75,7 @@ export default function Prototype(){
  function resetToGenerations(){setGeneration(null);setSelectedSystem('');setActivePdf(null)}
  if(!user)return <main className="zw-auth"><div className="zw-brand"><div className="zw-mark">ZW</div><div><b>ZOL WIRE</b><small>دليل السيارات والمخططات الكهربائية</small></div></div><section className="zw-auth-card"><span className="zw-kicker">النسخة المعتمدة الجديدة</span><h1>{mode==='in'?'مرحباً بعودتك':'أنشئ حسابك'}</h1><p>استخدم نفس حساب زول واير الحالي.</p>{mode==='up'&&<><label>الاسم الكامل</label><input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="اسمك الكامل"/></>}<label>البريد الإلكتروني</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/><label>كلمة المرور</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" onKeyDown={e=>e.key==='Enter'&&auth()}/><button className="zw-primary" disabled={busy||!email||!password} onClick={auth}>{busy?'جارٍ الدخول...':mode==='in'?'تسجيل الدخول':'إنشاء الحساب'}</button><button className="zw-link" onClick={()=>{setMode(mode==='in'?'up':'in');setMessage('')}}>{mode==='in'?'مستخدم جديد؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول'}</button>{message&&<p className="zw-message">{message}</p>}{!configured&&<p className="zw-message">قاعدة البيانات غير مهيأة.</p>}</section><footer>ZOL WIRE · النسخة المعتمدة الجديدة</footer></main>;
  return <div className="zw-app"><header className="zw-header"><button className="zw-brand-mini" onClick={resetToBrands}><span className="zw-mark small">ZW</span><span><b>ZOL WIRE</b><small>VEHICLE DIAGRAMS</small></span></button><div className="zw-account"><span>{user.email}</span><button title="تسجيل الخروج" onClick={()=>supabase?.auth.signOut()}><LogOut size={18}/></button></div></header>
- <section className="zw-hero"><span className="zw-kicker">منصة مرجعية للسيارات</span><h1>كل سيارة.. كل جيل.. كل دائرة.</h1><p>اختر الشركة ثم السيارة والجيل، وبعدها افتح النظام الكهربائي والمخطط المطابق.</p><div className="zw-hero-stats"><span><Car/> {makes.length} ماركة متاحة</span><span><Layers/> دليل أجيال وموديلات</span><span><FileText/> مخططات PDF معتمدة</span></div></section>
+ {isAdmin&&<section style={{maxWidth:1120,margin:'18px auto',padding:18,border:'1px solid #d7e2e8',borderRadius:16,background:'#fff'}}><b style={{display:'block',marginBottom:8}}>إضافة مخطط PDF — لوحة الإدارة</b><p style={{margin:'0 0 12px',color:'#52616b'}}>رفع مخطط Kia Rio 2012 الأصلي وربطه تلقائياً بنظام ECU/EFI.</p><input type="file" accept="application/pdf,.pdf" onChange={e=>setDiagramFile(e.target.files?.[0]||null)} /><button className="zw-primary" style={{marginInlineStart:10}} disabled={!diagramFile||uploadBusy} onClick={uploadKiaRio2012}>{uploadBusy?'جارٍ الرفع...':'رفع وربط المخطط'}</button>{uploadMessage&&<p style={{marginTop:10}}>{uploadMessage}</p>}</section>}<section className="zw-hero"><span className="zw-kicker">منصة مرجعية للسيارات</span><h1>كل سيارة.. كل جيل.. كل دائرة.</h1><p>اختر الشركة ثم السيارة والجيل، وبعدها افتح النظام الكهربائي والمخطط المطابق.</p><div className="zw-hero-stats"><span><Car/> {makes.length} ماركة متاحة</span><span><Layers/> دليل أجيال وموديلات</span><span><FileText/> مخططات PDF معتمدة</span></div></section>
  <main className="zw-content"><div className="zw-breadcrumb"><button onClick={resetToBrands}>الشركات</button>{make&&<><ChevronLeft size={15}/><button onClick={resetToModels}>{make}</button></>}{model&&<><ChevronLeft size={15}/><button onClick={resetToGenerations}>{model}</button></>}{generation&&<><ChevronLeft size={15}/><span>{generation.generation}</span></>}</div>
  {loading&&<div className="zw-loading"><RefreshCw className="zw-spin"/> جارٍ تحميل دليل السيارات...</div>}
  {error&&<div className="zw-alert"><AlertCircle size={18}/>{error}<button onClick={()=>setError('')}>إغلاق</button></div>}
