@@ -26,8 +26,29 @@ export default function Prototype(){
  const models=useMemo(()=>Array.from(new Set(vehicles.filter(v=>v.make===make).map(v=>v.model))).sort((a,b)=>a.localeCompare(b)),[vehicles,make]);
  const generations=useMemo(()=>vehicles.filter(v=>v.make===make&&v.model===model).sort((a,b)=>a.year_start-b.year_start),[vehicles,make,model]);
  const visibleMakes=makes.filter(x=>x.toLowerCase().includes(filter.toLowerCase()));
+ async function findExactVehicleImage(v:Vehicle):Promise<string>{
+  try{
+   const modelTerms=v.model.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
+   const makeTerms=v.make.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
+   const generationTerms=v.generation.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=2);
+   const q=encodeURIComponent(v.make+' '+v.model+' '+v.generation+' car');
+   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+q+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
+   const res=await fetch(api);if(!res.ok)return '';
+   const data=await res.json();
+   const pages=Object.values(data?.query?.pages||{}) as any[];
+   const match=pages.find(p=>{
+    const title=String(p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+    const hasMake=makeTerms.every(t=>title.includes(t));
+    const hasModel=modelTerms.every(t=>title.includes(t));
+    const hasGeneration=generationTerms.some(t=>title.includes(t));
+    const hasYear=Array.from({length:Math.min(8,(v.year_end||v.year_start)-v.year_start+1)},(_,i)=>String(v.year_start+i)).some(y=>title.includes(y));
+    return hasMake&&hasModel&&(hasGeneration||hasYear)&&(p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
+   });
+   return match?.imageinfo?.[0]?.thumburl||match?.imageinfo?.[0]?.url||'';
+  }catch{return ''}
+ }
  async function auth(){if(!supabase){setMessage('إعداد قاعدة البيانات غير متاح حالياً.');return}setBusy(true);setMessage('');const result=mode==='in'?await supabase.auth.signInWithPassword({email:email.trim(),password}):await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim()},emailRedirectTo:window.location.origin}});setBusy(false);if(result.error){setMessage(result.error.message);return}if(mode==='up'&&!result.data.session){setMessage('تم إنشاء الحساب. راجع بريدك لتأكيد الحساب ثم سجّل الدخول.');return}setUser(result.data.user as User)}
- async function chooseGeneration(v:Vehicle){setGeneration(v);setSelectedSystem('');setDiagrams([]);setActivePdf(null);setImageUrl(v.imageUrl||'');if(v.imageUrl)return;setImageLoading(true);try{const q=encodeURIComponent('filetype:bitmap "'+v.make+' '+v.model+'" '+v.year_start+' '+(v.year_end||'')+' car');const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+q+'&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';const res=await fetch(url);const data=await res.json();const pages=Object.values(data?.query?.pages||{}) as any[];const hit=pages.find(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);setImageUrl(hit?.imageinfo?.[0]?.thumburl||hit?.imageinfo?.[0]?.url||'')}catch{setImageUrl('')}finally{setImageLoading(false)}}
+ async function chooseGeneration(v:Vehicle){setGeneration(v);setSelectedSystem('');setDiagrams([]);setActivePdf(null);setImageUrl(v.imageUrl||'');if(v.imageUrl)return;setImageLoading(true);const exact=await findExactVehicleImage(v);setImageUrl(exact);setImageLoading(false)}
  async function chooseSystem(name:string){if(!supabase||!generation)return;setSelectedSystem(name);setDiagrams([]);setActivePdf(null);setDiagramLoading(true);try{const {data,error:e}=await supabase.from('vehicle_diagrams').select('id,title,make,model,year,engine,market,system_name,component_name,description,diagram_path,connector_code').eq('make',generation.make).eq('system_name',name).eq('review_status','approved').in('rights_status',['original','licensed','permission_granted','public_domain']).ilike('diagram_path','%.pdf').gte('year',generation.year_start).lte('year',generation.year_end||generation.year_start).order('year');if(e)throw e;const matching=(data||[]).filter((d:any)=>d.model.toLowerCase()===generation.model.toLowerCase());const rows=await Promise.all(matching.map(async(d:any)=>{const {data:file,error:urlError}=await supabase!.storage.from('vehicle-diagrams').createSignedUrl(d.diagram_path,3600);if(urlError)throw urlError;return {...d,fileUrl:file?.signedUrl||''}}));setDiagrams(rows)}catch(e:any){setError(e?.message||'تعذر تحميل المخططات')}finally{setDiagramLoading(false)}}
  function resetToBrands(){setMake('');setModel('');setGeneration(null);setSelectedSystem('');setActivePdf(null);setError('')}
  function resetToModels(){setModel('');setGeneration(null);setSelectedSystem('');setActivePdf(null)}
