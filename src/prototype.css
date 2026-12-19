@@ -65,3 +65,26 @@
 .zw-app-viewer .zw-pdf-page .zw-page-heading p{font-size:11px;}
 .zw-app-viewer .zw-inline-pdf{height:calc(100dvh - 250px);min-height:420px;max-height:none;}
 @media(max-width:650px){.zw-app-viewer .zw-content{padding:7px 9px 12px;}.zw-app-viewer .zw-pdf-page{min-height:calc(100dvh - 65px);}.zw-app-viewer .zw-pdf-page .zw-page-heading{padding:10px 12px;margin:5px 0 9px;}.zw-app-viewer .zw-inline-pdf{height:calc(100dvh - 245px);min-height:300px;max-height:none;}}
+
+
+/* True standalone PDF screen: no site header, branding, title card, or catalog chrome */
+.zw-app-viewer .zw-header,
+.zw-app-viewer .zw-hero,
+.zw-app-viewer .zw-breadcrumb,
+.zw-app-viewer>.zw-footer,
+.zw-app-viewer .zw-pdf-page .zw-page-heading{display:none!important;}
+.zw-app-viewer{min-height:100dvh;background:#20262b;}
+.zw-app-viewer .zw-content{width:100%;max-width:none;margin:0;padding:0!important;}
+.zw-app-viewer .zw-pdf-page{min-height:100dvh;padding:0;margin:0;display:flex;flex-direction:column;gap:0;}
+.zw-app-viewer .zw-pdf-page>.zw-back{position:sticky;top:0;z-index:50;flex:0 0 auto;margin:0;padding:10px 14px;background:#071b22;color:#65d8c6;border:0;border-bottom:1px solid #ffffff20;}
+.zw-app-viewer .zw-pdf-reader{margin:0;display:flex;flex-direction:column;flex:1;min-height:0;}
+.zw-app-viewer .zw-pdf-toolbar{position:sticky;top:0;z-index:45;flex:0 0 auto;margin:0;border-radius:0;border-left:0;border-right:0;padding:8px 12px;background:#0c2931;}
+.zw-app-viewer .zw-inline-pdf{flex:1 1 auto;width:100%;height:calc(100dvh - 112px);min-height:220px;max-height:none;border:0;border-radius:0;padding:8px;background:#20262b;}
+.zw-app-viewer .zw-inline-pdf-pages{width:max-content;min-width:100%;}
+@media(max-width:650px){
+ .zw-app-viewer .zw-pdf-page>.zw-back{padding:9px 12px;}
+ .zw-app-viewer .zw-pdf-toolbar{padding:7px 10px;}
+ .zw-app-viewer .zw-pdf-toolbar>div{gap:6px;}
+ .zw-app-viewer .zw-pdf-toolbar button{height:36px;min-width:34px;padding:0 9px;}
+ .zw-app-viewer .zw-inline-pdf{height:calc(100dvh - 112px);min-height:200px;padding:5px;}
+}
