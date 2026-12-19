@@ -46,3 +46,11 @@
 .zw-pdf-rendered-page{flex:0 0 auto;}
 .zw-pdf-rendered-page canvas{touch-action:pan-y;}
 @media(max-width:650px){.zw-inline-pdf{height:65vh;min-height:320px;max-height:calc(100dvh - 220px);padding:7px;touch-action:pan-y;}}
+
+
+/* Allow natural two-axis panning for zoomed PDF pages while preserving pinch zoom */
+.zw-inline-pdf{overflow-x:auto;overflow-y:auto;touch-action:pan-x pan-y;}
+.zw-inline-pdf-pages{width:max-content;min-width:100%;min-height:100%;align-items:stretch;}
+.zw-pdf-rendered-page{width:max-content;max-width:none;margin-inline:auto;flex:0 0 auto;overflow:visible;}
+.zw-pdf-rendered-page canvas{display:block;max-width:none;touch-action:pan-x pan-y;}
+@media(max-width:650px){.zw-inline-pdf{touch-action:pan-x pan-y;}}
