@@ -54,3 +54,14 @@
 .zw-pdf-rendered-page{width:max-content;max-width:none;margin-inline:auto;flex:0 0 auto;overflow:visible;}
 .zw-pdf-rendered-page canvas{display:block;max-width:none;touch-action:pan-x pan-y;}
 @media(max-width:650px){.zw-inline-pdf{touch-action:pan-x pan-y;}}
+
+
+/* Dedicated full-page PDF reading view: keep the site header and PDF navigation, hide the catalog shell */
+.zw-app-viewer .zw-hero,.zw-app-viewer .zw-breadcrumb,.zw-app-viewer>.zw-footer{display:none;}
+.zw-app-viewer .zw-content{width:100%;max-width:none;margin:0;padding:10px clamp(12px,3vw,36px) 18px;}
+.zw-app-viewer .zw-pdf-page{min-height:calc(100dvh - 76px);padding-bottom:10px;}
+.zw-app-viewer .zw-pdf-page .zw-page-heading{margin:8px 0 12px;padding:13px 18px;}
+.zw-app-viewer .zw-pdf-page .zw-page-heading h2{font-size:clamp(17px,2.4vw,23px);margin:4px 0;}
+.zw-app-viewer .zw-pdf-page .zw-page-heading p{font-size:11px;}
+.zw-app-viewer .zw-inline-pdf{height:calc(100dvh - 250px);min-height:420px;max-height:none;}
+@media(max-width:650px){.zw-app-viewer .zw-content{padding:7px 9px 12px;}.zw-app-viewer .zw-pdf-page{min-height:calc(100dvh - 65px);}.zw-app-viewer .zw-pdf-page .zw-page-heading{padding:10px 12px;margin:5px 0 9px;}.zw-app-viewer .zw-inline-pdf{height:calc(100dvh - 245px);min-height:300px;max-height:none;}}
