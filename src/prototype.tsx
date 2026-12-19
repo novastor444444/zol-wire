@@ -21,22 +21,27 @@ function InlinePdfViewer({url}:{url:string}){
  const [zoom,setZoom]=useState(1);
  const pinch=useRef<{distance:number;startZoom:number}|null>(null);
  const touchDistance=(touches:React.TouchList)=>{const dx=touches[0].clientX-touches[1].clientX;const dy=touches[0].clientY-touches[1].clientY;return Math.hypot(dx,dy);};
+ const previewZoom=(value:number)=>{if(host.current)host.current.style.zoom=String(value);};
+ const changeZoom=(value:number)=>{const next=Math.min(3,Math.max(1,value));previewZoom(next);setZoom(next);};
  const handlePinchStart=(e:React.TouchEvent<HTMLDivElement>)=>{if(e.touches.length===2){pinch.current={distance:touchDistance(e.touches),startZoom:zoom};}};
- const handlePinchMove=(e:React.TouchEvent<HTMLDivElement>)=>{if(e.touches.length===2&&pinch.current){e.preventDefault();const ratio=touchDistance(e.touches)/Math.max(1,pinch.current.distance);const next=Math.min(3,Math.max(1,pinch.current.startZoom*ratio));if(host.current){host.current.style.transformOrigin='top center';host.current.style.transform='scale('+next/pinch.current.startZoom+')';}}};
- const handlePinchEnd=()=>{if(pinch.current){const ratio=host.current?(Number(host.current.style.transform.match(/scale\(([^)]+)\)/)?.[1]||1)):1;const next=Math.min(3,Math.max(1,pinch.current.startZoom*ratio));if(host.current){host.current.style.transform='';host.current.style.transformOrigin='';}pinch.current=null;setZoom(next);}};
- useEffect(()=>{let cancelled=false;let loadingTask:any=null;const tasks:any[]=[];
-  async function render(){if(!host.current)return;host.current.replaceChildren();setStatus('جاري تجهيز صفحات المخطط بدقة عالية...');
-   try{loadingTask=pdfjsLib.getDocument({url,withCredentials:false});const pdf=await loadingTask.promise;if(cancelled)return;setStatus('');
+ const handlePinchMove=(e:React.TouchEvent<HTMLDivElement>)=>{if(e.touches.length===2&&pinch.current){e.preventDefault();const ratio=touchDistance(e.touches)/Math.max(1,pinch.current.distance);previewZoom(Math.min(3,Math.max(1,pinch.current.startZoom*ratio)));}};
+ const handlePinchEnd=()=>{if(pinch.current){const current=host.current?Number(host.current.style.zoom||zoom):zoom;pinch.current=null;changeZoom(current);}};
+ useEffect(()=>{let cancelled=false;let loadingTask:any=null;const tasks:any[]=[];let timer:ReturnType<typeof setTimeout>;
+  async function render(){if(!host.current)return;setStatus(zoom===1?'جاري تجهيز صفحات المخطط بدقة عالية...':'جاري تحسين دقة التكبير...');
+   try{loadingTask=pdfjsLib.getDocument({url,withCredentials:false});const pdf=await loadingTask.promise;if(cancelled)return;
+    const fragment=document.createDocumentFragment();
     for(let n=1;n<=pdf.numPages;n++){if(cancelled)break;const page=await pdf.getPage(n);const wrap=document.createElement('div');wrap.className='zw-pdf-rendered-page';const canvas=document.createElement('canvas');const context=canvas.getContext('2d',{alpha:false});if(!context)continue;
-     const base=page.getViewport({scale:1});const width=Math.max(280,host.current?.clientWidth||window.innerWidth-32);const fitScale=Math.min(width/base.width,1.6);const pixelRatio=Math.min(Math.max(window.devicePixelRatio||1,1),3);const displayScale=fitScale*zoom;const viewport=page.getViewport({scale:displayScale*pixelRatio});
-     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=(viewport.width/pixelRatio)+'px';canvas.style.height=(viewport.height/pixelRatio)+'px';canvas.style.maxWidth='none';wrap.style.width=(viewport.width/pixelRatio)+'px';wrap.style.maxWidth='none';canvas.setAttribute('aria-label','صفحة '+n+' من المخطط');wrap.appendChild(canvas);host.current?.appendChild(wrap);
+     const base=page.getViewport({scale:1});const width=Math.max(280,host.current?.parentElement?.clientWidth||window.innerWidth-32);const fitScale=Math.min(width/base.width,1.6);const pixelRatio=Math.min(Math.max(window.devicePixelRatio||1,1),3);const displayScale=fitScale*zoom;const viewport=page.getViewport({scale:displayScale*pixelRatio});
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=(viewport.width/pixelRatio)+'px';canvas.style.height=(viewport.height/pixelRatio)+'px';canvas.style.maxWidth='none';wrap.style.width=(viewport.width/pixelRatio)+'px';wrap.style.maxWidth='none';canvas.setAttribute('aria-label','صفحة '+n+' من المخطط');wrap.appendChild(canvas);fragment.appendChild(wrap);
      const task=page.render({canvasContext:context,viewport});tasks.push(task);await task.promise;
     }
+    if(!cancelled&&host.current){host.current.replaceChildren(fragment);host.current.style.zoom='1';setStatus('');}
    }catch(e:any){if(!cancelled)setStatus('تعذر عرض ملف PDF داخل الصفحة. '+(e?.message||'تحقق من اتصال الملف.'));}
   }
-  render();return()=>{cancelled=true;tasks.forEach(t=>{try{t.cancel()}catch{}});try{loadingTask?.destroy()}catch{}};
+  timer=setTimeout(()=>{render();},220);
+  return()=>{cancelled=true;clearTimeout(timer);tasks.forEach(t=>{try{t.cancel()}catch{}});try{loadingTask?.destroy()}catch{}};
  },[url,zoom]);
- return <div className="zw-pdf-reader"><div className="zw-pdf-toolbar"><span>جودة عالية · تكبير المخطط</span><div><button type="button" onClick={()=>setZoom(z=>Math.max(1,z-0.25))} disabled={zoom<=1}>−</button><b>{Math.round(zoom*100)}%</b><button type="button" onClick={()=>setZoom(z=>Math.min(3,z+0.25))} disabled={zoom>=3}>+</button><button type="button" onClick={()=>setZoom(1)}>ملاءمة الشاشة</button></div></div><div className="zw-inline-pdf" onTouchStart={handlePinchStart} onTouchMove={handlePinchMove} onTouchEnd={handlePinchEnd} onTouchCancel={handlePinchEnd}><div className="zw-inline-pdf-status" style={{display:status?'block':'none'}}>{status}</div><div ref={host} className="zw-inline-pdf-pages"/></div></div>;
+ return <div className="zw-pdf-reader"><div className="zw-pdf-toolbar"><span>جودة عالية · تكبير فوري</span><div><button type="button" onClick={()=>changeZoom(zoom-0.25)} disabled={zoom<=1}>−</button><b>{Math.round(zoom*100)}%</b><button type="button" onClick={()=>changeZoom(zoom+0.25)} disabled={zoom>=3}>+</button><button type="button" onClick={()=>changeZoom(1)}>ملاءمة الشاشة</button></div></div><div className="zw-inline-pdf" onTouchStart={handlePinchStart} onTouchMove={handlePinchMove} onTouchEnd={handlePinchEnd} onTouchCancel={handlePinchEnd}><div className="zw-inline-pdf-status" style={{display:status?'block':'none'}}>{status}</div><div ref={host} className="zw-inline-pdf-pages"/></div></div>;
 }
 export default function Prototype(){
  const [user,setUser]=useState<User|null>(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[mode,setMode]=useState<'in'|'up'>('in'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
