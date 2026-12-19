@@ -81,17 +81,17 @@ export default function Prototype(){
  useEffect(()=>{if(!make||!supabase||!isAdmin)return;let cancelled=false;
   async function syncBrandPhotos(){
    try{
-    let offset=0;
+    let cursor='';
     while(!cancelled){
-     const {data,error:invokeError}=await supabase!.functions.invoke('vehicle-photo-sync',{body:{make,offset}});
+     const {data,error:invokeError}=await supabase!.functions.invoke('vehicle-photo-sync',{body:{make,cursor}});
      if(invokeError)throw invokeError;
      if(data?.error)throw new Error(data.error);
      const {data:rows,error:readError}=await supabase!.from('vehicle_catalog').select('id,make,model,generation,year_start,year_end,specs,vehicle_image_path,vehicle_image_source_url,vehicle_image_license,vehicle_image_attribution,vehicle_image_verified_at').eq('make',make).order('model').order('year_start');
      if(readError)throw readError;
      const signed=await Promise.all((rows||[]).map(async(item:any)=>{if(!item.vehicle_image_path)return {...item,imageUrl:''};const {data:photo}=await supabase!.storage.from('vehicle-photos').createSignedUrl(item.vehicle_image_path,3600);return {...item,imageUrl:photo?.signedUrl||''}}));
      if(!cancelled)setVehicles(prev=>prev.map(v=>signed.find(x=>x.id===v.id)||v));
-     if(data?.next_offset===null||data?.done)break;
-     offset=Number(data.next_offset);
+     if(data?.next_cursor===null||data?.done)break;
+     cursor=String(data.next_cursor);
     }
    }catch(e:any){if(!cancelled)setError('تعذر مزامنة صور هذه الماركة: '+(e?.message||'خطأ غير معروف'));}
   }
