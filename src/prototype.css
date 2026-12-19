@@ -38,3 +38,11 @@
 .zw-inline-pdf-pages{transform-origin:top center;will-change:transform}
 .zw-pdf-rendered-page canvas{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 @media(max-width:650px){.zw-pdf-page>.zw-back{top:65px}.zw-pdf-toolbar{top:108px}.zw-inline-pdf{touch-action:pan-x pan-y}}
+
+
+/* Mobile PDF reading: keep a real scroll viewport so enlarged pages can be panned vertically */
+.zw-inline-pdf{height:68vh;min-height:340px;max-height:calc(100dvh - 230px);overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;}
+.zw-inline-pdf-pages{width:100%;min-height:100%;align-items:center;}
+.zw-pdf-rendered-page{flex:0 0 auto;}
+.zw-pdf-rendered-page canvas{touch-action:pan-y;}
+@media(max-width:650px){.zw-inline-pdf{height:65vh;min-height:320px;max-height:calc(100dvh - 220px);padding:7px;touch-action:pan-y;}}
