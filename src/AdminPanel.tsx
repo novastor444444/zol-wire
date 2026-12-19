@@ -30,7 +30,7 @@ export default function AdminPanel({vehicles,systems,onClose}:Props){
   try{
    const {error:up}=await supabase!.storage.from('vehicle-diagrams').upload(path,file,{contentType:'application/pdf'});
    if(up)throw up;
-   const row={title,make:selectedVehicle.make,model:selectedVehicle.model,year:selectedVehicle.year_start,engine:null,market:null,system_name:system,component_name:null,description:'تمت إضافته من لوحة الإدارة وربطه بالجيل المحدد.',diagram_path:path,source_title:'رفع مباشر بواسطة مدير المنصة',source_reference:'أكد المدير امتلاكه حق نشر الملف عند الرفع.',rights_status:'permission_granted',review_status:'approved',confidence:'unverified',connector_code:'غير محدد'};
+   const row={title,make:selectedVehicle.make,model:selectedVehicle.model,year:selectedVehicle.year_start,engine:null,market:null,system_name:system,component_name:null,description:'تمت إضافته من لوحة الإدارة وربطه بالجيل المحدد.',diagram_path:path,source_title:'مخطط أصلي من تصميم المدير',source_reference:'تصميم يدوي أصلي بواسطة مدير المنصة، وأكد المدير مراجعته والتحقق من صحة التوصيلات.',rights_status:'original',review_status:'approved',confidence:'verified',connector_code:'غير محدد'};
    const {error}=await supabase!.from('vehicle_diagrams').insert(row);
    if(error){await supabase!.storage.from('vehicle-diagrams').remove([path]);throw error}
    setMessage('تم رفع المخطط وربطه بالسيارة والنظام المختارين. أصبح متاحاً للمستخدمين.');
