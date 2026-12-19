@@ -62,10 +62,12 @@ export default function Prototype(){
  const visibleMakes=makes.filter(x=>x.toLowerCase().includes(filter.toLowerCase()));
  async function findExactVehicleImage(v:Vehicle):Promise<string>{
   try{
-   const modelTerms=v.model.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
-   const makeTerms=v.make.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
+   const aliases:Record<string,string[]>={Morning:['Picanto'],Picanto:['Morning'],Quoris:['K900','K9'],Seltos:['KX3'],Sephia:['Shuma','Spectra'],Amanti:['Opirus'],Besta:['HiBesta'],Bongo:['K2500','K2700','K3000','K-Series'],Cadenza:['K7'],Carens:['Rondo'],Carnival:['Sedona'],Ceed:["Cee'd"],Cerato:['Forte','K3'],Credos:['Clarus'],Mohave:['Borrego'],Optima:['Magentis','K5'],Pegas:['Soluto']};
+   const modelTerms=v.model.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>1);
+   const makeTerms=v.make.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>1);
+   const aliasTerms=(aliases[v.model]||[]).map(x=>x.toLowerCase());
    const generationTerms=v.generation.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=2);
-   const q=encodeURIComponent(v.make+' '+v.model+' '+v.generation+' '+v.year_start+' '+(v.year_end||v.year_start)+' exact generation car');
+   const q=encodeURIComponent(v.make+' '+v.model+' '+aliasTerms.join(' ')+' '+v.generation+' '+v.year_start+' '+(v.year_end||v.year_start)+' car');
    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+q+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
    const res=await fetch(api);if(!res.ok)return '';
    const data=await res.json();
@@ -74,9 +76,11 @@ export default function Prototype(){
     const title=String(p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
     const hasMake=makeTerms.every(t=>title.includes(t));
     const hasModel=modelTerms.every(t=>title.includes(t));
+    const hasAlias=aliasTerms.some(t=>title.includes(t));
     const hasGeneration=generationTerms.some(t=>title.includes(t));
-    const hasYear=Array.from({length:Math.min(8,(v.year_end||v.year_start)-v.year_start+1)},(_,i)=>String(v.year_start+i)).some(y=>title.includes(y));
-    return hasMake&&hasModel&&(hasGeneration||hasYear)&&(p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
+    const years=[v.year_start,v.year_end||v.year_start,Math.floor((v.year_start+(v.year_end||v.year_start))/2)].map(String);
+    const hasYear=years.some(y=>title.includes(y));
+    return hasMake&&(hasModel||hasAlias)&&(hasGeneration||hasYear)&&(p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
    });
    return match?.imageinfo?.[0]?.thumburl||match?.imageinfo?.[0]?.url||'';
   }catch{return ''}
