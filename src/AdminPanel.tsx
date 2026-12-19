@@ -21,7 +21,7 @@ export default function AdminPanel({vehicles,systems,onClose}:Props){
  async function add(){
   if(!selectedVehicle||!system||!file){setMessage('اختر الماركة والسيارة والنظام وملف PDF.');return}
   if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){setMessage('الملف يجب أن يكون بصيغة PDF.');return}
-  if(file.size>40*1024*1024){setMessage('الحد الأقصى لحجم الملف 40 ميغابايت.');return}
+  if(file.size>25*1024*1024){setMessage('الحد الأقصى لحجم الملف 25 ميغابايت حسب سعة مخزن ملفات الموقع.');return}
   if(!confirm('هل تؤكد أن لديك الحق أو الإذن بنشر ملف PDF هذا للمستخدمين؟'))return;
   setBusy(true);setMessage('جارٍ رفع المخطط...');
   const safe=(x:string)=>x.normalize('NFKD').replace(/[^a-zA-Z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'item';
