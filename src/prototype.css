@@ -24,3 +24,8 @@
 
 /* PDF.js inline reader: pages are rendered inside the website, not opened in another tab */
 .zw-inline-pdf{width:100%;min-height:65vh;background:#20262b;border:1px solid #ffffff22;border-radius:14px;overflow:auto;padding:12px}.zw-inline-pdf-status{padding:24px;text-align:center;color:#d8e5e5;font-size:14px}.zw-inline-pdf-pages{display:flex;flex-direction:column;align-items:center;gap:14px}.zw-pdf-rendered-page{width:100%;max-width:1000px;background:#fff;box-shadow:0 3px 18px #0005;line-height:0}.zw-pdf-rendered-page canvas{display:block;width:100%;height:auto}
+
+
+/* High-resolution PDF controls and comfortable mobile zoom */
+.zw-pdf-reader{width:100%;margin-top:14px}.zw-pdf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;margin-bottom:9px;border:1px solid #ffffff20;border-radius:12px;background:#0c2931;color:#b9d0cf;font-size:12px}.zw-pdf-toolbar>div{display:flex;align-items:center;gap:9px}.zw-pdf-toolbar button{min-width:38px;height:36px;padding:0 11px;border:1px solid #ffffff25;border-radius:9px;background:#153b42;color:#efffff;font-size:15px}.zw-pdf-toolbar button:disabled{opacity:.35;cursor:not-allowed}.zw-pdf-toolbar b{min-width:48px;text-align:center;color:#63d9c7;font-variant-numeric:tabular-nums}.zw-inline-pdf{overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}.zw-inline-pdf-pages{width:100%;overflow:visible}.zw-pdf-rendered-page{flex:0 0 auto;overflow:visible}.zw-pdf-rendered-page canvas{image-rendering:auto}
+@media(max-width:650px){.zw-pdf-toolbar{align-items:flex-start;flex-direction:column}.zw-pdf-toolbar>div{width:100%;justify-content:space-between}.zw-pdf-toolbar button{height:40px}.zw-inline-pdf{padding:7px}}
