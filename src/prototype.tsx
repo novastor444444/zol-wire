@@ -20,7 +20,7 @@ function InlinePdfViewer({url}:{url:string}){
  const host=useRef<HTMLDivElement>(null);const [status,setStatus]=useState('جاري تحميل ملف PDF بأعلى دقة...');
  const [zoom,setZoom]=useState(1);
  const pinch=useRef<{distance:number;startZoom:number}|null>(null);
- const touchDistance=(touches:TouchList)=>{const dx=touches[0].clientX-touches[1].clientX;const dy=touches[0].clientY-touches[1].clientY;return Math.hypot(dx,dy);};
+ const touchDistance=(touches:React.TouchList)=>{const dx=touches[0].clientX-touches[1].clientX;const dy=touches[0].clientY-touches[1].clientY;return Math.hypot(dx,dy);};
  const handlePinchStart=(e:React.TouchEvent<HTMLDivElement>)=>{if(e.touches.length===2){pinch.current={distance:touchDistance(e.touches),startZoom:zoom};}};
  const handlePinchMove=(e:React.TouchEvent<HTMLDivElement>)=>{if(e.touches.length===2&&pinch.current){e.preventDefault();const ratio=touchDistance(e.touches)/Math.max(1,pinch.current.distance);const next=Math.min(3,Math.max(1,pinch.current.startZoom*ratio));if(host.current){host.current.style.transformOrigin='top center';host.current.style.transform='scale('+next/pinch.current.startZoom+')';}}};
  const handlePinchEnd=()=>{if(pinch.current){const ratio=host.current?(Number(host.current.style.transform.match(/scale\(([^)]+)\)/)?.[1]||1)):1;const next=Math.min(3,Math.max(1,pinch.current.startZoom*ratio));if(host.current){host.current.style.transform='';host.current.style.transformOrigin='';}pinch.current=null;setZoom(next);}};
