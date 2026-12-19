@@ -65,7 +65,7 @@ export default function Prototype(){
    const modelTerms=v.model.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
    const makeTerms=v.make.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(x=>x.length>1);
    const generationTerms=v.generation.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=2);
-   const q=encodeURIComponent(v.make+' '+v.model+' '+v.generation+' car');
+   const q=encodeURIComponent(v.make+' '+v.model+' '+v.generation+' '+v.year_start+' '+(v.year_end||v.year_start)+' exact generation car');
    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+q+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
    const res=await fetch(api);if(!res.ok)return '';
    const data=await res.json();
