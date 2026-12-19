@@ -29,7 +29,7 @@ function InlinePdfViewer({url}:{url:string}){
    try{loadingTask=pdfjsLib.getDocument({url,withCredentials:false});const pdf=await loadingTask.promise;if(cancelled)return;setStatus('');
     for(let n=1;n<=pdf.numPages;n++){if(cancelled)break;const page=await pdf.getPage(n);const wrap=document.createElement('div');wrap.className='zw-pdf-rendered-page';const canvas=document.createElement('canvas');const context=canvas.getContext('2d',{alpha:false});if(!context)continue;
      const base=page.getViewport({scale:1});const width=Math.max(280,host.current?.clientWidth||window.innerWidth-32);const fitScale=Math.min(width/base.width,1.6);const pixelRatio=Math.min(Math.max(window.devicePixelRatio||1,1),3);const displayScale=fitScale*zoom;const viewport=page.getViewport({scale:displayScale*pixelRatio});
-     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=(zoom*100)+'%';canvas.style.height='auto';canvas.style.maxWidth='none';canvas.setAttribute('aria-label','صفحة '+n+' من المخطط');wrap.appendChild(canvas);host.current?.appendChild(wrap);
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=(viewport.width/pixelRatio)+'px';canvas.style.height=(viewport.height/pixelRatio)+'px';canvas.style.maxWidth='none';wrap.style.width=(viewport.width/pixelRatio)+'px';wrap.style.maxWidth='none';canvas.setAttribute('aria-label','صفحة '+n+' من المخطط');wrap.appendChild(canvas);host.current?.appendChild(wrap);
      const task=page.render({canvasContext:context,viewport});tasks.push(task);await task.promise;
     }
    }catch(e:any){if(!cancelled)setStatus('تعذر عرض ملف PDF داخل الصفحة. '+(e?.message||'تحقق من اتصال الملف.'));}
