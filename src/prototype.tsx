@@ -17,16 +17,21 @@ const brandSlugs:Record<string,string>={Toyota:'toyota',Honda:'honda',Nissan:'ni
 const brandColors:Record<string,string>={Toyota:'#e21d2b',Honda:'#c81927',BMW:'#1766ad','Mercedes-Benz':'#30383e',Hyundai:'#0a4d92',Nissan:'#b7b7b7',Kia:'#171717',Ford:'#1256a0',Volkswagen:'#1b5e9b',Audi:'#aa1d28',Lexus:'#252a31'};
 const fallbackSystems=['نظام كهرباء الهيكل Body Electrical','نظام كهرباء المحرك Engine Electrical','نظام البطارية والشحن Battery & Charging','نظام بدء التشغيل Starting','نظام الإنارة والإشارات Lighting & Signals','نظام المحرك وحقن الوقود ECU/EFI','نظام الإشعال Ignition','نظام الوقود Fuel Pump','نظام التبريد والمراوح Cooling','الفرامل ABS/EBD','الوسائد الهوائية SRS/Airbag','ناقل الحركة TCM/Transmission','مانع التشغيل Immobilizer','التكييف HVAC','النوافذ والأبواب Power Windows & Locks','الشبكة CAN/LIN','الفيوزات والريليهات Fuse/Relay'];
 function InlinePdfViewer({url}:{url:string}){
- const host=useRef<HTMLDivElement>(null);const [status,setStatus]=useState('جاري تحميل ملف PDF...');
+ const host=useRef<HTMLDivElement>(null);const [status,setStatus]=useState('جاري تحميل ملف PDF بأعلى دقة...');
+ const [zoom,setZoom]=useState(1);
  useEffect(()=>{let cancelled=false;let loadingTask:any=null;const tasks:any[]=[];
-  async function render(){if(!host.current)return;host.current.replaceChildren();setStatus('جاري تحميل ملف PDF...');
+  async function render(){if(!host.current)return;host.current.replaceChildren();setStatus('جاري تجهيز صفحات المخطط بدقة عالية...');
    try{loadingTask=pdfjsLib.getDocument({url,withCredentials:false});const pdf=await loadingTask.promise;if(cancelled)return;setStatus('');
-    for(let n=1;n<=pdf.numPages;n++){if(cancelled)break;const page=await pdf.getPage(n);const wrap=document.createElement('div');wrap.className='zw-pdf-rendered-page';const canvas=document.createElement('canvas');const context=canvas.getContext('2d');if(!context)continue;const base=page.getViewport({scale:1});const width=Math.max(280,host.current?.clientWidth||window.innerWidth-32);const viewport=page.getViewport({scale:Math.min(width/base.width,2)});canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);canvas.style.width='100%';canvas.style.height='auto';wrap.appendChild(canvas);host.current?.appendChild(wrap);const task=page.render({canvasContext:context,viewport});tasks.push(task);await task.promise;}
+    for(let n=1;n<=pdf.numPages;n++){if(cancelled)break;const page=await pdf.getPage(n);const wrap=document.createElement('div');wrap.className='zw-pdf-rendered-page';const canvas=document.createElement('canvas');const context=canvas.getContext('2d',{alpha:false});if(!context)continue;
+     const base=page.getViewport({scale:1});const width=Math.max(280,host.current?.clientWidth||window.innerWidth-32);const fitScale=Math.min(width/base.width,1.6);const pixelRatio=Math.min(Math.max(window.devicePixelRatio||1,1),3);const displayScale=fitScale*zoom;const viewport=page.getViewport({scale:displayScale*pixelRatio});
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=(zoom*100)+'%';canvas.style.height='auto';canvas.style.maxWidth='none';canvas.setAttribute('aria-label','صفحة '+n+' من المخطط');wrap.appendChild(canvas);host.current?.appendChild(wrap);
+     const task=page.render({canvasContext:context,viewport});tasks.push(task);await task.promise;
+    }
    }catch(e:any){if(!cancelled)setStatus('تعذر عرض ملف PDF داخل الصفحة. '+(e?.message||'تحقق من اتصال الملف.'));}
   }
   render();return()=>{cancelled=true;tasks.forEach(t=>{try{t.cancel()}catch{}});try{loadingTask?.destroy()}catch{}};
- },[url]);
- return <div className="zw-inline-pdf"><div className="zw-inline-pdf-status" style={{display:status?'block':'none'}}>{status}</div><div ref={host} className="zw-inline-pdf-pages"/></div>;
+ },[url,zoom]);
+ return <div className="zw-pdf-reader"><div className="zw-pdf-toolbar"><span>جودة عالية · تكبير المخطط</span><div><button type="button" onClick={()=>setZoom(z=>Math.max(1,z-0.25))} disabled={zoom<=1}>−</button><b>{Math.round(zoom*100)}%</b><button type="button" onClick={()=>setZoom(z=>Math.min(3,z+0.25))} disabled={zoom>=3}>+</button><button type="button" onClick={()=>setZoom(1)}>ملاءمة الشاشة</button></div></div><div className="zw-inline-pdf"><div className="zw-inline-pdf-status" style={{display:status?'block':'none'}}>{status}</div><div ref={host} className="zw-inline-pdf-pages"/></div></div>;
 }
 export default function Prototype(){
  const [user,setUser]=useState<User|null>(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[mode,setMode]=useState<'in'|'up'>('in'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
