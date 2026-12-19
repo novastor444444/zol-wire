@@ -29,3 +29,12 @@
 /* High-resolution PDF controls and comfortable mobile zoom */
 .zw-pdf-reader{width:100%;margin-top:14px}.zw-pdf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;margin-bottom:9px;border:1px solid #ffffff20;border-radius:12px;background:#0c2931;color:#b9d0cf;font-size:12px}.zw-pdf-toolbar>div{display:flex;align-items:center;gap:9px}.zw-pdf-toolbar button{min-width:38px;height:36px;padding:0 11px;border:1px solid #ffffff25;border-radius:9px;background:#153b42;color:#efffff;font-size:15px}.zw-pdf-toolbar button:disabled{opacity:.35;cursor:not-allowed}.zw-pdf-toolbar b{min-width:48px;text-align:center;color:#63d9c7;font-variant-numeric:tabular-nums}.zw-inline-pdf{overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}.zw-inline-pdf-pages{width:100%;overflow:visible}.zw-pdf-rendered-page{flex:0 0 auto;overflow:visible}.zw-pdf-rendered-page canvas{image-rendering:auto}
 @media(max-width:650px){.zw-pdf-toolbar{align-items:flex-start;flex-direction:column}.zw-pdf-toolbar>div{width:100%;justify-content:space-between}.zw-pdf-toolbar button{height:40px}.zw-inline-pdf{padding:7px}}
+
+
+/* Keep PDF navigation and zoom controls reachable while reading */
+.zw-pdf-page>.zw-back{position:sticky;top:65px;z-index:35;padding:10px 12px;margin:0 -4px 8px;background:#071b22ed;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff18}
+.zw-pdf-toolbar{position:sticky;top:112px;z-index:30;box-shadow:0 5px 18px #0003}
+.zw-inline-pdf{touch-action:pan-x pan-y;overscroll-behavior:contain}
+.zw-inline-pdf-pages{transform-origin:top center;will-change:transform}
+.zw-pdf-rendered-page canvas{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+@media(max-width:650px){.zw-pdf-page>.zw-back{top:65px}.zw-pdf-toolbar{top:108px}.zw-inline-pdf{touch-action:pan-x pan-y}}
