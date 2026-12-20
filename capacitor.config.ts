@@ -1,1 +1,1 @@
-import type{CapacitorConfig}from'@capacitor/cli';const config:CapacitorConfig={appId:'sd.zolwire.app',appName:'ZOL WIRE',webDir:'dist',server:{androidScheme:'https'}};export default config;
+import type{CapacitorConfig}from'@capacitor/cli';const config:CapacitorConfig={appId:'sd.zolwire.app',appName:'ZOL WIRE',webDir:'dist',server:{androidScheme:'https',url:'https://zol-wire-lab.pages.dev'}};export default config;
