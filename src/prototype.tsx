@@ -78,26 +78,23 @@ export default function Prototype(){
   finally{setUploadBusy(false)}
  }
  async function auth(){if(!supabase){setMessage('إعداد قاعدة البيانات غير متاح حالياً.');return}setBusy(true);setMessage('');const result=mode==='in'?await supabase.auth.signInWithPassword({email:email.trim(),password}):await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim()},emailRedirectTo:window.location.origin}});setBusy(false);if(result.error){setMessage(result.error.message);return}if(mode==='up'&&!result.data.session){setMessage('تم إنشاء الحساب. راجع بريدك لتأكيد الحساب ثم سجّل الدخول.');return}setUser(result.data.user as User)}
- useEffect(()=>{if(!make||!supabase||!isAdmin)return;let cancelled=false;
-  async function syncBrandPhotos(){
+ useEffect(()=>{if(!supabase||!isAdmin)return;let cancelled=false;
+  async function syncAllGenerationPhotos(){
    try{
     let cursor='';
     while(!cancelled){
-     const {data,error:invokeError}=await supabase!.functions.invoke('vehicle-photo-sync',{body:{make,cursor}});
-     if(invokeError)throw invokeError;
-     if(data?.error)throw new Error(data.error);
-     const {data:rows,error:readError}=await supabase!.from('vehicle_catalog').select('id,make,model,generation,year_start,year_end,specs,vehicle_image_path,vehicle_image_source_url,vehicle_image_license,vehicle_image_attribution,vehicle_image_verified_at').eq('make',make).order('model').order('year_start');
+     const {data,error:invokeError}=await supabase!.functions.invoke('vehicle-photo-sync',{body:{make:'*',cursor}});
+     if(invokeError)throw invokeError;if(data?.error)throw new Error(data.error);
+     const {data:rows,error:readError}=await supabase!.from('vehicle_catalog').select('id,make,model,generation,year_start,year_end,specs,vehicle_image_path,vehicle_image_source_url,vehicle_image_license,vehicle_image_attribution,vehicle_image_verified_at').not('vehicle_image_path','is',null).order('id').limit(500);
      if(readError)throw readError;
-     const signed=await Promise.all((rows||[]).map(async(item:any)=>{if(!item.vehicle_image_path)return {...item,imageUrl:''};const {data:photo}=await supabase!.storage.from('vehicle-photos').createSignedUrl(item.vehicle_image_path,3600);return {...item,imageUrl:photo?.signedUrl||''}}));
+     const signed=await Promise.all((rows||[]).map(async(item:any)=>{const {data:photo}=await supabase!.storage.from('vehicle-photos').createSignedUrl(item.vehicle_image_path,3600);return {...item,imageUrl:photo?.signedUrl||''}}));
      if(!cancelled)setVehicles(prev=>prev.map(v=>signed.find(x=>x.id===v.id)||v));
-     if(data?.next_cursor===null||data?.done)break;
-     cursor=String(data.next_cursor);
+     if(data?.done)break;cursor=String(data.next_cursor||'');if(!cursor)break;
     }
-   }catch(e:any){if(!cancelled)setError('تعذر مزامنة صور هذه الماركة: '+(e?.message||'خطأ غير معروف'));}
+   }catch(e:any){if(!cancelled)setError('تعذر استكمال فحص صور الأجيال: '+(e?.message||'خطأ غير معروف'));}
   }
-  syncBrandPhotos();
-  return()=>{cancelled=true};
- },[make,isAdmin]);
+  syncAllGenerationPhotos();return()=>{cancelled=true};
+ },[isAdmin]);
  async function chooseGeneration(v:Vehicle){setContentPage('vehicle');setGeneration(v);setSelectedSystem('');setDiagrams([]);setActivePdf(null);setImageUrl(v.imageUrl||'');setImageLoading(false)}
  async function chooseSystem(name:string){if(!supabase||!generation)return;setContentPage('diagrams');setSelectedSystem(name);setDiagrams([]);setActivePdf(null);setDiagramLoading(true);try{const {data,error:e}=await supabase.from('vehicle_diagrams').select('id,title,make,model,year,engine,market,system_name,component_name,description,diagram_path,connector_code').eq('make',generation.make).eq('system_name',name).eq('review_status','approved').in('rights_status',['original','licensed','permission_granted','public_domain']).ilike('diagram_path','%.pdf').gte('year',generation.year_start).lte('year',generation.year_end||generation.year_start).order('year');if(e)throw e;const matching=(data||[]).filter((d:any)=>d.model.toLowerCase()===generation.model.toLowerCase());const rows=await Promise.all(matching.map(async(d:any)=>{const {data:file,error:urlError}=await supabase!.storage.from('vehicle-diagrams').createSignedUrl(d.diagram_path,3600);if(urlError)throw urlError;return {...d,fileUrl:file?.signedUrl||''}}));setDiagrams(rows)}catch(e:any){setError(e?.message||'تعذر تحميل المخططات')}finally{setDiagramLoading(false)}}
  function resetToBrands(){setContentPage('vehicle');setMake('');setModel('');setGeneration(null);setSelectedSystem('');setActivePdf(null);setError('')}
